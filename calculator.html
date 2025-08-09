@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motion Calculator</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: rgb(255, 255, 255);
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+        input, select, button {
+            margin: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            font-size: 1em;
+        }
+        input, select {
+            width: 200px;
+        }
+        button {
+            background-color: #1f1f1f;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #333;
+        }
+        .output {
+            margin-top: 20px;
+            background: #1e1e1e;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: left;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Motion Calculator</h1>
+    <p>Enter your known values (leave blank if unknown)</p>
+
+    <input type="number" id="u" placeholder="Initial velocity (u)">
+    <input type="number" id="v" placeholder="Final velocity (v)">
+    <input type="number" id="a" placeholder="Acceleration (a)">
+    <input type="number" id="s" placeholder="Displacement (s)">
+    <input type="number" id="t" placeholder="Time (t)">
+    <br>
+    <button onclick="calculate()">Calculate</button>
+
+    <div id="output" class="output"></div>
+
+    <script>
+        function calculate() {
+            let u = parseFloat(document.getElementById('u').value) || null;
+            let v = parseFloat(document.getElementById('v').value) || null;
+            let a = parseFloat(document.getElementById('a').value) || null;
+            let s = parseFloat(document.getElementById('s').value) || null;
+            let t = parseFloat(document.getElementById('t').value) || null;
+            let result = "";
+
+            // Same logic as your Python program
+            if (t === null && u !== null && v !== null && a !== null) {
+                t = (v - u) / a;
+                result += `the time period is = ${t}<br>`;
+            }
+            if (a === null && v !== null && u !== null && t !== null) {
+                a = (v - u) / t;
+                result += `your required acc is = ${a}<br>`;
+            }
+            if (v === null && u !== null && a !== null && t !== null) {
+                v = u + a * t;
+                result += `the final velocity is = ${v}<br>`;
+            }
+            if (u === null && v !== null && a !== null && t !== null) {
+                u = v - a * t;
+                result += `the initial velocity is = ${u}<br>`;
+            }
+            if (s === null && u !== null && v !== null && t !== null) {
+                s = ((u + v) / 2) * t;
+                result += `the displacement is = ${s}<br>`;
+            }
+            if (s === null && u !== null && a !== null && t !== null) {
+                s = u * t + 0.5 * a * t * t;
+                result += `the displacement is = ${s}<br>`;
+            }
+            if (v === null && u !== null && a !== null && s !== null) {
+                v = Math.sqrt(u * u + 2 * a * s);
+                result += `the final velocity is = ${v}<br>`;
+            }
+            if (u === null && v !== null && a !== null && s !== null) {
+                u = Math.sqrt(v * v - 2 * a * s);
+                result += `the initial velocity is = ${u}<br>`;
+            }
+            if (a === null && u !== null && v !== null && s !== null) {
+                a = (v * v - u * u) / (2 * s);
+                result += `the acc is = ${a}<br>`;
+            }
+            if (t === null && u !== null && a !== null && s !== null) {
+                let discriminant = u * u + 2 * a * s;
+                if (discriminant >= 0) {
+                    let t1 = (-u + Math.sqrt(discriminant)) / a;
+                    let t2 = (-u - Math.sqrt(discriminant)) / a;
+                    result += `the time period is = ${t1}, ${t2}<br>`;
+                } else {
+                    result += "No real solution for time.<br>";
+                }
+            }
+
+            // Rounding to X significant figures
+            let sigFig = prompt("Enter number of significant figures to round to:");
+            sigFig = parseInt(sigFig);
+            if (!isNaN(sigFig) && sigFig > 0) {
+                let temp = result.split("<br>").map(line => {
+                    let numMatch = line.match(/[-+]?\d*\.?\d+/g);
+                    if (numMatch) {
+                        numMatch.forEach(num => {
+                            let rounded = Number(num).toPrecision(sigFig);
+                            line = line.replace(num, rounded);
+                        });
+                    }
+                    return line;
+                });
+                result = temp.join("<br>");
+            }
+
+            document.getElementById('output').innerHTML = result;
+        }
+    </script>
+
+</body>
+</html>
